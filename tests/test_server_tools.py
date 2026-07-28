@@ -136,6 +136,7 @@ def test_cli_docs_arg_sets_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     docs.mkdir(parents=True)
     monkeypatch.delenv("ARCHITECT_C4_DOCS", raising=False)
     monkeypatch.delenv("ARCHITECT_C4_TRANSPORT", raising=False)
+    monkeypatch.delenv("ARCHITECT_C4_ADR_PROSE_MAX", raising=False)
     args = server._apply_cli_env(
         [
             "--docs",
@@ -148,6 +149,8 @@ def test_cli_docs_arg_sets_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             "8766",
             "--public-base",
             "https://c4.example.com",
+            "--adr-prose-max",
+            "64000",
         ]
     )
     assert args.docs == str(docs)
@@ -156,6 +159,7 @@ def test_cli_docs_arg_sets_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     assert os.environ["ARCHITECT_C4_HOST"] == "0.0.0.0"
     assert os.environ["ARCHITECT_C4_PORT"] == "8766"
     assert os.environ["ARCHITECT_C4_PUBLIC_BASE"] == "https://c4.example.com"
+    assert os.environ["ARCHITECT_C4_ADR_PROSE_MAX"] == "64000"
 
 
 def test_main_docs_arg_before_init(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):

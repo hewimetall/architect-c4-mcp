@@ -26,5 +26,6 @@ sudo systemctl restart architect-c4
 | `ARCHITECT_C4_DOCS` | `/abs/product/docs` | mount на `docs/` продукта |
 | `ARCHITECT_C4_PUBLIC_BASE` | `https://your.domain` | абсолютные ссылки viewer |
 | `ARCHITECT_C4_TRANSPORT` | `http` | streamable HTTP MCP |
+| `ARCHITECT_C4_ADR_PROSE_MAX` | `20000` | max UTF-8 bytes на поле ADR prose (`context`/`decision`/`consequences`) |
 
 Не коммитьте реальные tokens, password hashes или SSH credentials.

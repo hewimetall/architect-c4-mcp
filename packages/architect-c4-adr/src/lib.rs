@@ -13,6 +13,26 @@ use parking_lot::Mutex;
 
 type Key = (String, String);
 
+/// Default max UTF-8 bytes per ADR prose field (`context` / `decision` / `consequences`).
+pub const DEFAULT_ADR_PROSE_MAX: usize = 20_000;
+
+/// Max UTF-8 bytes per ADR prose field.
+///
+/// Override with env `ARCHITECT_C4_ADR_PROSE_MAX` (positive integer).
+/// Invalid / missing / zero → [`DEFAULT_ADR_PROSE_MAX`].
+pub fn adr_prose_max_bytes() -> usize {
+    match std::env::var("ARCHITECT_C4_ADR_PROSE_MAX") {
+        Ok(v) => {
+            let v = v.trim();
+            match v.parse::<usize>() {
+                Ok(n) if n > 0 => n,
+                _ => DEFAULT_ADR_PROSE_MAX,
+            }
+        }
+        Err(_) => DEFAULT_ADR_PROSE_MAX,
+    }
+}
+
 pub struct AdrService {
     decisions: Mutex<HashMap<Key, Decision>>,
     git: Arc<dyn GitPort>,
@@ -84,14 +104,15 @@ impl AdrService {
                 "decided_at must be YYYY-MM-DD".into(),
             ));
         }
+        let prose_max = adr_prose_max_bytes();
         for (name, s) in [
             ("context", d.context.as_str()),
             ("decision", d.decision.as_str()),
             ("consequences", d.consequences.as_str()),
         ] {
-            if s.trim().is_empty() || s.len() > 20_000 {
+            if s.trim().is_empty() || s.len() > prose_max {
                 return Err(DomainError::Validation(format!(
-                    "{name} required and max 20000 chars"
+                    "{name} required and max {prose_max} bytes (ARCHITECT_C4_ADR_PROSE_MAX)"
                 )));
             }
         }
@@ -317,8 +338,10 @@ mod tests {
     use architect_c4_domain::{AdrPolicy, ElementKind, PolicyMode, Severity};
     use architect_c4_git::GixGitAdapter;
     use std::collections::HashSet;
-    use std::sync::Arc;
+    use std::sync::{Arc, Mutex};
     use tempfile::tempdir;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     struct AllowElements {
         ids: HashSet<String>,
@@ -658,5 +681,36 @@ mod tests {
         let (out, _) = adr.upsert_decision(d, false).unwrap();
         assert_eq!(out.status, DecisionStatus::Accepted);
         assert_eq!(out.consequences, "Updated consequences.");
+    }
+
+    #[test]
+    fn adr_prose_max_reads_env_or_default() {
+        let _g = ENV_LOCK.lock().unwrap();
+        std::env::remove_var("ARCHITECT_C4_ADR_PROSE_MAX");
+        assert_eq!(adr_prose_max_bytes(), DEFAULT_ADR_PROSE_MAX);
+        std::env::set_var("ARCHITECT_C4_ADR_PROSE_MAX", "64000");
+        assert_eq!(adr_prose_max_bytes(), 64_000);
+        std::env::set_var("ARCHITECT_C4_ADR_PROSE_MAX", "0");
+        assert_eq!(adr_prose_max_bytes(), DEFAULT_ADR_PROSE_MAX);
+        std::env::set_var("ARCHITECT_C4_ADR_PROSE_MAX", "nope");
+        assert_eq!(adr_prose_max_bytes(), DEFAULT_ADR_PROSE_MAX);
+        std::env::remove_var("ARCHITECT_C4_ADR_PROSE_MAX");
+    }
+
+    #[test]
+    fn prose_max_env_allows_oversized_field() {
+        let _g = ENV_LOCK.lock().unwrap();
+        let (_dir, adr) = setup();
+        let mut d = sample(DecisionStatus::Draft);
+        d.context = "я".repeat(12_000); // 24000 UTF-8 bytes > default 20000
+        std::env::remove_var("ARCHITECT_C4_ADR_PROSE_MAX");
+        let err = adr.upsert_decision(d.clone(), false).unwrap_err();
+        assert!(
+            err.to_string().contains("ARCHITECT_C4_ADR_PROSE_MAX"),
+            "got {err}"
+        );
+        std::env::set_var("ARCHITECT_C4_ADR_PROSE_MAX", "50000");
+        assert!(adr.upsert_decision(d, false).is_ok());
+        std::env::remove_var("ARCHITECT_C4_ADR_PROSE_MAX");
     }
 }

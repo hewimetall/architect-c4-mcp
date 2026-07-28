@@ -27,7 +27,7 @@ Happy path: `uvx architect-c4-mcp --docs /path/to/docs`, затем обычны
 
 | Tool | Notes |
 |------|-------|
-| `upsert_adr(adr, commit?)` | схема `schemas/adr.json` (wire); на диск — `docs/adr/{id}.toml`; статус агента `draft\|proposed`; prose GFM ≤ 20000 |
+| `upsert_adr(adr, commit?)` | схема `schemas/adr.json` (wire); на диск — `docs/adr/{id}.toml`; статус агента `draft\|proposed`; prose GFM ≤ `ARCHITECT_C4_ADR_PROSE_MAX` bytes (default 20000) |
 | `set_adr_status(id, status, reason?, superseded_by_id?, commit?, process_token?)` | process: `accepted\|rejected\|deprecated\|superseded` |
 | `get_adr(id)` | один ADR |
 | `list_adrs(base_url?)` | список + `view_url` |

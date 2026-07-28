@@ -40,9 +40,21 @@
       "type": ["string", "null"],
       "description": "C4 element id or null for the whole model."
     },
-    "context": { "type": "string", "minLength": 1, "maxLength": 2000 },
-    "decision": { "type": "string", "minLength": 1, "maxLength": 2000 },
-    "consequences": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GFM prose. Runtime max UTF-8 bytes: ARCHITECT_C4_ADR_PROSE_MAX (default 20000)."
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GFM prose. Runtime max UTF-8 bytes: ARCHITECT_C4_ADR_PROSE_MAX (default 20000)."
+    },
+    "consequences": {
+      "type": "string",
+      "minLength": 1,
+      "description": "GFM prose. Runtime max UTF-8 bytes: ARCHITECT_C4_ADR_PROSE_MAX (default 20000)."
+    },
     "reason": {
       "type": ["string", "null"],
       "maxLength": 2000,
