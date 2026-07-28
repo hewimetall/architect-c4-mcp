@@ -61,6 +61,12 @@ def _apply_cli_env(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="URL",
         help="HTTPS base for viewer links (ARCHITECT_C4_PUBLIC_BASE)",
     )
+    parser.add_argument(
+        "--adr-prose-max",
+        type=int,
+        metavar="BYTES",
+        help="Max UTF-8 bytes per ADR prose field (ARCHITECT_C4_ADR_PROSE_MAX, default 20000)",
+    )
     raw = list(sys.argv[1:] if argv is None else argv)
     # Tolerate Cursor mcp.json mistake: one token "--docs /path" instead of two.
     fixed: list[str] = []
@@ -89,6 +95,10 @@ def _apply_cli_env(argv: list[str] | None = None) -> argparse.Namespace:
         os.environ["ARCHITECT_C4_PORT"] = str(args.port)
     if args.public_base:
         os.environ["ARCHITECT_C4_PUBLIC_BASE"] = args.public_base
+    if args.adr_prose_max is not None:
+        if args.adr_prose_max <= 0:
+            parser.error("--adr-prose-max must be a positive integer")
+        os.environ["ARCHITECT_C4_ADR_PROSE_MAX"] = str(args.adr_prose_max)
     return args
 
 

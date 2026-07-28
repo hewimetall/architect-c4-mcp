@@ -29,7 +29,7 @@ uvx architect-c4-mcp \
 # View: http://127.0.0.1:8766/?layer=context
 ```
 
-Флаги: `--docs`/`-d`, `--transport`, `--host`, `--port`, `--public-base`.
+Флаги: `--docs`/`-d`, `--transport`, `--host`, `--port`, `--public-base`, `--adr-prose-max`.
 
 На диск продукта пишутся только:
 

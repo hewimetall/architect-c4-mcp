@@ -44,7 +44,7 @@ docs/
   flows/{id}.toml
 ```
 
-**ADR:** поля Nygard + policy/refs; `context` / `decision` / `consequences` — GFM (таблицы, код, списки), без raw HTML; многострочники через `'''`; лимит prose **20000**; агент ставит только `draft` | `proposed`.
+**ADR:** поля Nygard + policy/refs; `context` / `decision` / `consequences` — GFM (таблицы, код, списки), без raw HTML; многострочники через `'''`; лимит prose — `ARCHITECT_C4_ADR_PROSE_MAX` UTF-8 bytes на поле (default **20000**); агент ставит только `draft` | `proposed`.
 
 **Flow:** `c4_dynamic` | `sequence` | `state`; шаги ссылаются на существующие id элементов.
 
@@ -145,6 +145,7 @@ services:
       ARCHITECT_C4_DOCS: /docs
       ARCHITECT_C4_TRANSPORT: http
       ARCHITECT_C4_PORT: "8766"
+      # ARCHITECT_C4_ADR_PROSE_MAX: "64000"
     ports:
       - "8766:8766"
 ```
